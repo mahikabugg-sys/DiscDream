@@ -31,6 +31,23 @@ button.secondary{background:#eee9ff;color:var(--ink);border:1px solid var(--line
 .thumb img{width:100%;height:100%;object-fit:cover}.item strong{display:block;font-size:12px;margin:6px 0 1px;overflow-wrap:anywhere}.item button{font-size:11px;padding:6px 8px;margin:4px 1px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tab{background:#eee9ff;color:var(--ink);border:1px solid var(--line);box-shadow:none}.tab.active{background:#8975df;color:#fff}
 #installBtn{background:#fff;color:#5c4c9c;border:1px solid #e4d9ff;white-space:nowrap}
+
+.case-stage{width:min(100%,520px);height:340px;display:grid;place-items:center;perspective:1100px;touch-action:pan-y;overflow:hidden}
+.jewel3d{position:relative;width:min(76%,340px);aspect-ratio:1/1.12;transform-style:preserve-3d;transform:rotateX(-7deg) rotateY(-28deg);transition:transform .12s ease-out;filter:drop-shadow(18px 24px 16px #30265d45);cursor:grab}
+.jewel3d:active{cursor:grabbing}
+.j3-face{position:absolute;inset:0;border:2px solid #ffffffbd;border-radius:7px;overflow:hidden;background:linear-gradient(145deg,#ffffffb8,#c7c4df55);backface-visibility:hidden}
+.j3-front{transform:translateZ(13px)}
+.j3-back{transform:rotateY(180deg) translateZ(13px)}
+.j3-front img,.j3-back img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.j3-overlay{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff65 0%,transparent 23%,transparent 68%,#ffffff25 100%);border:1px solid #ffffff8c;pointer-events:none}
+.j3-label{position:absolute;left:5%;right:5%;bottom:5%;padding:7px 5px;background:#ffffffa8;color:#403875;text-align:center;font-weight:850;font-size:12px;text-shadow:0 1px #fff;overflow-wrap:anywhere}
+.j3-spine{position:absolute;left:0;top:0;width:26px;height:100%;transform-origin:left center;transform:rotateY(-90deg) translateX(-13px);background:linear-gradient(90deg,#ddd9ef,#ffffffaa,#aaa3c9);border:1px solid #fff;display:grid;place-items:center;color:#51467f;font-size:10px;font-weight:800;writing-mode:vertical-rl;overflow:hidden}
+.j3-edge{position:absolute;left:0;right:0;height:26px;background:linear-gradient(#ffffffd9,#a7a1c4);border:1px solid #fff}
+.j3-top{top:0;transform-origin:top;transform:rotateX(90deg) translateY(-13px)}
+.j3-bottom{bottom:0;transform-origin:bottom;transform:rotateX(-90deg) translateY(13px)}
+.case-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.case-controls input{max-width:170px}
+
 .case-preview{width:min(100%,400px);aspect-ratio:1.45;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:8px;background:linear-gradient(135deg,#ffffffaa,#c9c0edaa);border:2px solid #fff;border-radius:12px;box-shadow:0 8px 18px #3b306c30}
 .case-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#b8a8ed,#f5d6ec);border:1px solid #ffffffaa;display:grid;place-items:center}
 .case-panel img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.case-panel span{z-index:1;color:#fff;text-shadow:0 2px 5px #30265d;font-size:12px;font-weight:800;text-align:center;padding:5px}
@@ -44,15 +61,11 @@ footer{text-align:center;padding:7px 15px 22px;color:#74699e;font-size:11px}
 <main>
 <section class="panel">
  <h2>✧ Design preview</h2>
- <div class="tabs"><button class="tab active" data-view="disc">CD disc</button><button class="tab" data-view="case">Jewel case</button></div>
+ <div class="tabs"><button class="tab active" data-view="disc">CD disc</button><button class="tab" data-view="case">3D jewel case</button></div>
  <div id="discView" class="preview-wrap"><canvas id="disc" width="900" height="900"></canvas></div>
- <div id="caseView" class="preview-wrap" style="display:none"><div class="case-preview">
-   <div class="case-panel" id="frontPanel"><span id="frontText">FRONT COVER</span></div>
-   <div class="case-panel"><span class="case-spine" id="spineText">YOUR PLAYLIST</span></div>
-   <div class="case-panel" id="backPanel"><span id="backText">TRACKLIST</span></div>
- </div></div>
+ <div id="caseView" class="preview-wrap" style="display:none"><div class="case-stage" id="caseStage"><div class="jewel3d" id="jewel3d"><div class="j3-face j3-front" id="j3Front"><div class="j3-label" id="j3FrontLabel">FRONT COVER</div><div class="j3-overlay"></div></div><div class="j3-face j3-back" id="j3Back"><div class="j3-label" id="j3BackLabel">TRACKLIST</div><div class="j3-overlay"></div></div><div class="j3-spine" id="j3Spine">YOUR PLAYLIST</div><div class="j3-edge j3-top"></div><div class="j3-edge j3-bottom"></div></div></div><div class="case-controls"><button class="secondary" id="turnCase">↻ Turn case</button><button class="secondary" id="resetCaseAngle">Reset angle</button><button class="secondary" id="export3d">↓ Export 3D render</button></div></div>
  <div class="btnrow"><button id="save">♡ Save to collection</button><button class="secondary" id="export">↓ Export PNG</button><button class="secondary" id="exportCase">↓ Export case</button><button class="secondary" id="reset">Reset</button></div>
- <p class="small">Export the disc or jewel case as a PNG. The case export is a flat triptych of front, spine, and back.</p>
+ <p class="small">Preview your jewel case in 3D, rotate it, and export a product-style render or flat case layout.</p>
  <h2 style="margin-top:20px">♡ My collection</h2>
  <div id="collection" class="shelf"><p class="small">Your saved CDs will appear here.</p></div>
 </section>
@@ -92,16 +105,50 @@ function draw(){
  ctx.fillStyle=v('accent');ctx.textAlign='center';ctx.textBaseline='middle';if(v('title')){ctx.font='bold 34px system-ui';ctx.fillText(v('title').slice(0,34),c,140,600)}if(v('artist')){ctx.font='24px system-ui';ctx.fillText(v('artist').slice(0,45),c,178,620)}ctx.font='bold 18px system-ui';ctx.fillText('✦ DISC DREAM ✦',c,750,500);
 }
 function renderCase(){
- const front=$('frontPanel'),b=$('backPanel');front.innerHTML='';b.innerHTML='';
- if(artURL){let im=document.createElement('img');im.src=artURL;front.append(im)}let ft=document.createElement('span');ft.textContent=v('title')||'FRONT COVER';front.append(ft);
- if(backURL){let im=document.createElement('img');im.src=backURL;b.append(im)}let bt=document.createElement('span');bt.textContent=(v('tracks').split('\n').filter(Boolean).slice(0,7).join('  ·  ')||v('notes')||'TRACKLIST');b.append(bt);
- $('spineText').textContent=v('spine')||v('title')||'YOUR PLAYLIST';
+ const front=$('j3Front'),b=$('j3Back');
+ front.querySelectorAll('img').forEach(n=>n.remove());b.querySelectorAll('img').forEach(n=>n.remove());
+ if(artURL){let im=document.createElement('img');im.src=artURL;im.alt='Front cover';front.prepend(im)}
+ if(backURL){let im=document.createElement('img');im.src=backURL;im.alt='Back cover';b.prepend(im)}
+ $('j3FrontLabel').textContent=v('title')||'FRONT COVER';
+ $('j3BackLabel').textContent=(v('tracks').split('\n').filter(Boolean).slice(0,7).join('  ·  ')||v('notes')||'TRACKLIST');
+ $('j3Spine').textContent=v('spine')||v('title')||'YOUR PLAYLIST';
 }
 function update(){draw();renderCase()}
 fields.forEach(id=>$(id).addEventListener('input',update));
 function loadFile(input,which){$(input).addEventListener('change',e=>{let f=e.target.files?.[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{if(which==='front'){art=img;artURL=reader.result}else{back=img;backURL=reader.result}update()};img.src=reader.result};reader.readAsDataURL(f)})}
 loadFile('art','front');loadFile('backArt','back');
 document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{view=btn.dataset.view;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));$('discView').style.display=view==='disc'?'grid':'none';$('caseView').style.display=view==='case'?'grid':'none'});
+let caseYaw=-28,casePitch=-7,dragging=false,lastX=0,lastY=0;
+function applyCaseAngle(){ $('jewel3d').style.transform=`rotateX(${casePitch}deg) rotateY(${caseYaw}deg)`; }
+$('turnCase').onclick=()=>{caseYaw-=180;applyCaseAngle()};
+$('resetCaseAngle').onclick=()=>{caseYaw=-28;casePitch=-7;applyCaseAngle()};
+const stage=$('caseStage');
+stage.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;caseYaw+=(e.clientX-lastX)*.75;casePitch=Math.max(-35,Math.min(35,casePitch-(e.clientY-lastY)*.55));lastX=e.clientX;lastY=e.clientY;applyCaseAngle()});
+stage.addEventListener('pointerup',()=>dragging=false);stage.addEventListener('pointercancel',()=>dragging=false);
+function export3D(){
+ const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');
+ const bg=x.createLinearGradient(0,0,1200,900);bg.addColorStop(0,'#eee8ff');bg.addColorStop(1,'#f9e5f2');x.fillStyle=bg;x.fillRect(0,0,1200,900);
+ x.fillStyle='#55478322';x.beginPath();x.ellipse(600,760,330,65,0,0,Math.PI*2);x.fill();
+ // Isometric jewel-case body: front cover plus visible spine and plastic edges.
+ x.save();x.shadowColor='#40336b66';x.shadowBlur=34;x.shadowOffsetX=20;x.shadowOffsetY=25;
+ x.beginPath();x.moveTo(300,145);x.lineTo(845,185);x.lineTo(845,755);x.lineTo(300,715);x.closePath();x.fillStyle='#ffffff9c';x.fill();x.restore();
+ if(art){
+   x.save();x.setTransform(1,0.0734,0,1,300,145);x.drawImage(art,0,0,545,570);x.restore();
+ }else{x.fillStyle='#d9c9f2';x.fillRect(300,145,545,570)}
+ x.save();x.beginPath();x.moveTo(300,145);x.lineTo(845,185);x.lineTo(845,755);x.lineTo(300,715);x.closePath();x.clip();
+ let gloss=x.createLinearGradient(300,145,845,600);gloss.addColorStop(0,'#ffffff75');gloss.addColorStop(.24,'#ffffff08');gloss.addColorStop(.78,'#ffffff00');gloss.addColorStop(1,'#ffffff42');x.fillStyle=gloss;x.fillRect(290,130,570,640);
+ x.strokeStyle='#ffffffd9';x.lineWidth=9;x.strokeRect(300,145,545,570);x.restore();
+ // Spine edge gives the case its visible thickness.
+ x.beginPath();x.moveTo(845,185);x.lineTo(900,145);x.lineTo(900,715);x.lineTo(845,755);x.closePath();let side=x.createLinearGradient(845,0,900,0);side.addColorStop(0,'#ffffffcc');side.addColorStop(.5,'#b8b1d1');side.addColorStop(1,'#ffffff');x.fillStyle=side;x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.stroke();
+ x.beginPath();x.moveTo(300,145);x.lineTo(355,105);x.lineTo(900,145);x.lineTo(845,185);x.closePath();x.fillStyle='#ffffffa8';x.fill();x.strokeStyle='#fff';x.stroke();
+ x.fillStyle='#403875';x.textAlign='center';x.font='bold 34px system-ui';x.fillText(v('title')||'DISC DREAM',570,820,700);
+ x.font='18px system-ui';x.fillText(v('artist')||'CUSTOM JEWEL CASE',570,855,700);
+ // Tiny plastic glints.
+ x.strokeStyle='#ffffffb8';x.lineWidth=4;x.beginPath();x.moveTo(320,160);x.lineTo(825,197);x.stroke();
+ downloadCanvas(c,(v('title').trim().replace(/[^a-z0-9-_]+/gi,'-')||'disc-dream')+'-3d-jewel-case.png');
+}
+$('export3d').onclick=export3D;
 function snap(){return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),data:canvas.toDataURL('image/png'),title:v('title').trim()||'Untitled CD',artist:v('artist'),tracks:v('tracks'),notes:v('notes'),finish:v('finish'),layout:v('layout'),artwork:artURL,backArtwork:backURL,zoom:v('zoom'),accent:v('accent'),spine:v('spine')}}
 function persist(){try{localStorage.setItem('discDreamCollection',JSON.stringify(saved));return true}catch(e){alert('Browser storage is full. Export some designs as PNG and delete older saves.');return false}}
 function renderCollection(){let root=$('collection');root.innerHTML='';if(!saved.length){root.innerHTML='<p class="small">Your saved CDs will appear here. Make your first one!</p>';return}saved.forEach(item=>{let el=document.createElement('div');el.className='item';let thumb=document.createElement('div');thumb.className='thumb';let img=document.createElement('img');img.src=item.data;img.alt=item.title;thumb.append(img);let name=document.createElement('strong');name.textContent=item.title;let sub=document.createElement('div');sub.className='small';sub.textContent=item.artist||'Custom disc';let edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>loadItem(item.id);let del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this CD?')){saved=saved.filter(x=>x.id!==item.id);persist();renderCollection()}};el.append(thumb,name,sub,edit,del);root.append(el)})}
