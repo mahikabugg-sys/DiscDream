@@ -1,17 +1,7 @@
-DiscDream v3 update
+DiscDream v7 · Candy Gloss Update
 
-New in v3:
-- Interactive 3D jewel-case preview. Drag the case to rotate it.
-- Turn case button to flip between front and back.
-- Reset angle control.
-- Export 3D render PNG button.
-- Existing CD editor, collection, PWA install, and flat exports are retained.
+Upload/replace these two files in the ROOT of your existing GitHub Pages repository:
+- index.html (use DiscDream_v7_index.html)
+- mascot.png
 
-Update your GitHub Pages site:
-1. Extract this ZIP.
-2. Open your existing GitHub repository.
-3. Upload/replace index.html and sw.js in the repository root.
-4. Commit the changes.
-5. Refresh the site. If the old version remains, close the installed app/browser tab and reopen after a short wait. The service worker cache is versioned v3.
-
-Your saved collection is stored in the browser on your device. Updating the site does not intentionally clear it, but export PNG backups before major changes.
+Keep your existing shelf/ folder, manifest.webmanifest, sw.js, and app icons. The v7 Studio keeps the existing discDreamCollection localStorage key, so saved designs in the same browser should remain available. This update does not publish anything to GitHub automatically.
