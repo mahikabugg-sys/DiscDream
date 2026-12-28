@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5a8dc">
-<meta name="application-name" content="DiscDream v7.3">
+<meta name="application-name" content="DiscDream v7.4"><meta name="disc-dream-build" content="v7.4-mobile-layout-fix">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="DiscDream: make, customize, and collect your own virtual CDs.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>DiscDream v7.3 · Candy Gloss Studio</title>
+<title>DiscDream v7.4 · Candy Gloss Studio</title>
 <style>
 :root{--ink:#403875;--muted:#766da5;--line:#c9baf4;--panel:#fffaff;--lav:#e9e1ff;--pink:#f9d9ee;--accent:#8975df;--shadow:0 10px 30px #55458b22}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#f8e6fa,transparent 35%),linear-gradient(135deg,#e5e1ff,#f8e7f4 55%,#dcecff);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -67,6 +67,99 @@ input,select,textarea{border-color:#efb9d7;background:#fffaff;box-shadow:inset 0
 .mascot-chip{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border:1px solid #fff;background:linear-gradient(145deg,#ffffffd9,#ffeaf6d9);border-radius:999px;box-shadow:0 4px 12px #a9508425;color:#884c75;font-size:11px;font-weight:800;white-space:nowrap}
 .mascot-chip img{display:block;width:38px;height:42px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #a9508425)}
 @media(max-width:520px){.mascot-chip{gap:3px;padding:3px 6px 3px 3px;font-size:9px}.mascot-chip img{width:29px;height:34px}.head-actions{gap:5px}.shelf-link{font-size:11px;padding:7px 8px}#installBtn{font-size:11px;padding:7px 8px}.top{gap:5px}.brand{font-size:21px}}
+
+
+/* v7.4 mobile layout repair */
+html,body{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  overflow-x:hidden;
+}
+body{min-height:100svh}
+header,main,footer{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+header{display:block}
+.top{
+  width:100%;
+  min-width:0;
+}
+.top > div:first-child{min-width:0}
+main{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+}
+.panel{min-width:0;width:100%}
+.preview-wrap,.case-stage{min-width:0;max-width:100%}
+canvas{max-width:100%}
+.head-actions{min-width:0;flex-wrap:wrap}
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{width:100%;padding:calc(10px + env(safe-area-inset-top)) 12px 12px}
+  .top{
+    width:100%;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "brand mascot"
+      "actions actions";
+    align-items:center;
+    justify-content:stretch;
+    gap:8px 10px;
+  }
+  .top > div:first-child{grid-area:brand;min-width:0}
+  .top > .mascot-chip{grid-area:mascot;justify-self:end;max-width:100%}
+  .head-actions{
+    grid-area:actions;
+    display:flex;
+    width:100%;
+    justify-content:flex-start;
+    align-items:stretch;
+    gap:8px;
+    flex-wrap:nowrap;
+  }
+  .head-actions .shelf-link,
+  .head-actions #installBtn{
+    flex:1 1 0;
+    min-width:0;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.2;
+    padding:10px 8px;
+    font-size:12px;
+  }
+  main{
+    width:100%;
+    max-width:100%;
+    grid-template-columns:minmax(0,1fr);
+    padding:10px;
+    gap:10px;
+  }
+  .panel{width:100%;min-width:0;padding:12px}
+  .brand{font-size:clamp(21px,6vw,26px);letter-spacing:.02em}
+  .sub{font-size:11px}
+  .mascot-chip{max-width:46vw}
+  .mascot-chip span{overflow:hidden;text-overflow:ellipsis}
+  .preview-wrap{width:100%;min-width:0}
+  .btnrow{width:100%}
+  .btnrow button{flex:1 1 calc(50% - 7px);min-width:0}
+  .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  input,select,textarea{max-width:100%;min-width:0}
+  footer{width:100%;padding-left:10px;padding-right:10px}
+}
+@media(max-width:380px){
+  .top{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .mascot-chip{max-width:42vw}
+  .mascot-chip span{max-width:72px}
+  .head-actions .shelf-link,
+  .head-actions #installBtn{font-size:11px;padding:9px 5px}
+  main{padding:8px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
 
 </style>
 </head>
