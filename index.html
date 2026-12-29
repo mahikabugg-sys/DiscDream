@@ -244,12 +244,73 @@ loadFile('art','front');loadFile('caseFrontArt','caseFront');loadFile('backArt',
 document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{view=btn.dataset.view;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));$('discView').style.display=view==='disc'?'grid':'none';$('caseView').style.display=view==='case'?'grid':'none'});
 
 function snap(kind='cd'){return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,hasJewelCase:true,data:canvas.toDataURL('image/png'),title:v('title').trim()||'Untitled CD',artist:v('artist'),tracks:v('tracks'),notes:v('notes'),finish:v('finish'),layout:v('layout'),artwork:artURL,caseFrontArtwork:caseFrontURL,backArtwork:backURL,zoom:v('zoom'),accent:v('accent'),discBase:v('discBase'),holeColor:v('holeColor'),artRotation:v('artRotation'),holeSize:v('holeSize'),labelText:v('labelText'),labelTextSize:v('labelTextSize'),labelFill:v('labelFill'),labelInk:v('labelInk'),spine:v('spine'),spineColor:v('spineColor'),spineTextColor:v('spineTextColor')}}
-function persist(){try{localStorage.setItem('discDreamCollection',JSON.stringify(saved));return true}catch(e){alert('Browser storage is full. Export some designs as PNG and delete older saves.');return false}}
+// Keep localStorage compatible with the Shelf, but compress uploaded artwork before saving.
+// Large phone photos can otherwise exceed the browser's ~5 MB localStorage quota in one save.
+function compactImage(url,maxSide=1100,quality=.68){
+ return new Promise(resolve=>{
+  if(!url||typeof url!=='string'||!url.startsWith('data:image/'))return resolve(url||'');
+  const im=new Image();
+  im.onload=()=>{
+   try{
+    const scale=Math.min(1,maxSide/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));
+    const w=Math.max(1,Math.round((im.naturalWidth||im.width)*scale));
+    const h=Math.max(1,Math.round((im.naturalHeight||im.height)*scale));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const x=c.getContext('2d');
+    // WebP keeps transparency and is substantially smaller for artwork.
+    x.drawImage(im,0,0,w,h);
+    let out=c.toDataURL('image/webp',quality);
+    if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',quality);
+    resolve(out);
+   }catch(e){resolve(url)}
+  };
+  im.onerror=()=>resolve(url);
+  im.src=url;
+ });
+}
+async function compactEntry(entry){
+ const copy={...entry};
+ for(const key of ['data','artwork','caseFrontArtwork','backArtwork']){
+  if(copy[key])copy[key]=await compactImage(copy[key],key==='data'?900:1100,.66);
+ }
+ return copy;
+}
+function persist(){
+ try{localStorage.setItem('discDreamCollection',JSON.stringify(saved));return true}
+ catch(e){return false}
+}
+async function saveDesign(kind){
+ const button=kind==='cd'?$('save'):$('saveCase');
+ const oldLabel=button.textContent;
+ button.disabled=true;button.textContent='Compressing & saving…';
+ let inserted=false;
+ try{
+  const entry=await compactEntry(snap(kind));
+  saved.unshift(entry);inserted=true;
+  if(!persist()){
+   // Existing saves may already occupy most of the quota. Compact the collection once,
+   // preserving every design and its metadata, then retry.
+   const compacted=[];
+   for(const item of saved)compacted.push(await compactEntry(item));
+   saved=compacted;
+   if(!persist()){
+    saved.shift();
+    alert('Your browser storage is still full. Export a few older designs from your Shelf and delete those saves, then try again. Your existing designs have not been cleared.');
+    return;
+   }
+  }
+  alert(kind==='cd'?'CD saved! Find it on your DiscDream Shelf ♡':'Jewel case saved! Find it in the Jewel cases section of your Shelf ♡');
+ }catch(err){
+  if(inserted)saved.shift();
+  alert('DiscDream could not save this design. Please try a smaller artwork image.');
+  console.error(err);
+ }finally{button.disabled=false;button.textContent=oldLabel}
+}
 function renderCollection(){}
 window.addEventListener('storage',e=>{if(e.key==='discDreamCollection'){try{saved=JSON.parse(e.newValue||'[]')}catch(err){saved=[]}}});
 function loadItem(id){let x=saved.find(a=>a.id===id);if(!x)return;fields.forEach(k=>{if(x[k]!==undefined)$(k).value=x[k]});if(x.spineColor===undefined)$('spineColor').value='#e7dcff';if(x.spineTextColor===undefined)$('spineTextColor').value='#403875';artURL=x.artwork||'';caseFrontURL=x.caseFrontArtwork||x.artwork||'';backURL=x.backArtwork||'';art=back=null;[[artURL,'front'],[backURL,'back']].forEach(([url,k])=>{if(url){let im=new Image();im.onload=()=>{if(k==='front')art=im;else back=im;update()};im.src=url}});update();scrollTo({top:0,behavior:'smooth'})}
-$('save').onclick=()=>{saved.unshift(snap('cd'));if(persist()){alert('CD saved! Find it on your DiscDream Shelf ♡')}};
-$('saveCase').onclick=()=>{saved.unshift(snap('case'));if(persist()){alert('Jewel case saved! Find it in the Jewel cases section of your Shelf ♡')}};
+$('save').onclick=()=>saveDesign('cd');
+$('saveCase').onclick=()=>saveDesign('case');
 function downloadCanvas(c,name){let a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');a.click()}
 $('export').onclick=()=>{watermarkEnabled=!$('removeWatermark').checked;draw();downloadCanvas(canvas,(v('title').trim().replace(/[^a-z0-9-_]+/gi,'-')||'disc-dream')+'-disc.png');watermarkEnabled=true;draw()};
 $('exportCase').onclick=async()=>{let c=document.createElement('canvas');c.width=1200;c.height=820;let x=c.getContext('2d');x.fillStyle='#e9e1ff';x.fillRect(0,0,c.width,c.height);const panels=[{x:20,w:570,img:caseFrontURL||artURL,label:v('title')||'FRONT COVER'},{x:594,w:42,label:v('spine')||v('title')||'DISC DREAM',spine:true},{x:640,w:540,img:backURL,label:v('tracks').split('\n').filter(Boolean).slice(0,8).join('\n')||v('notes')||'TRACKLIST'}];await Promise.all(panels.map(p=>new Promise(resolve=>{if(!p.img){resolve();return}const im=new Image();im.onload=()=>{p.image=im;resolve()};im.onerror=resolve;im.src=p.img})));panels.forEach(p=>{x.fillStyle=p.spine?(v('spineColor')||'#e7dcff'):'#d8c9f3';x.fillRect(p.x,20,p.w,780);if(p.image)x.drawImage(p.image,p.x,20,p.w,780);x.strokeStyle='#ffffff';x.lineWidth=5;x.strokeRect(p.x+2,22,p.w-4,776);x.fillStyle=p.spine?(v('spineTextColor')||'#403875'):'#443a78';x.textAlign='center';x.font=p.spine?'bold 18px sans-serif':'bold 22px sans-serif';if(p.spine){x.save();x.translate(p.x+p.w/2,410);x.rotate(-Math.PI/2);x.fillText(p.label,0,0,700);x.restore()}else{let lines=p.label.split('\n').slice(0,5);lines.forEach((l,i)=>x.fillText(l.slice(0,48),p.x+p.w/2,720+i*16,p.w-20))}});downloadCanvas(c,(v('title').trim().replace(/[^a-z0-9-_]+/gi,'-')||'disc-dream')+'-jewel-case.png')}
