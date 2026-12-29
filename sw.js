@@ -1,4 +1,4 @@
-const CACHE='discdream-v7-7-real-3d-case';
+const CACHE='discdream-v7-8-flat-cd-shelf';
 const CORE=['./','./index.html','./manifest.webmanifest','./shelf/index.html','./jewelcase.glb'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
